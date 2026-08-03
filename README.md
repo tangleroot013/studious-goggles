@@ -1,3 +1,5 @@
+[![CI](https://github.com/tangleroot013/studious-goggles/actions/workflows/ci.yml/badge.svg)](https://github.com/tangleroot013/studious-goggles/actions/workflows/ci.yml)
+
 # penguin-diag
 
 Standalone, dependency-free diagnostic tool for a ChromeOS Debian (penguin)
