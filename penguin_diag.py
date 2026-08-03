@@ -1,9 +1,7 @@
-#!/usr/bin/env bash
-""":"
-exec python3 "$0" "$@"
+#!/usr/bin/env python3
 """
-# penguin_diag.py — Fast, concurrent terminal diagnostic tool for Debian penguin containers.
-
+penguin_diag.py — Fast, concurrent terminal diagnostic tool for Debian penguin containers.
+"""
 import argparse
 import concurrent.futures
 import json
@@ -14,9 +12,12 @@ import subprocess
 import sys
 import time
 
-BOLD, GREEN, YELLOW, RED, DIM, RESET = (
-    "\033[1m", "\033[32m", "\033[33m", "\033[31m", "\033[2m", "\033[0m"
-)
+BOLD = "\033[1m"
+GREEN = "\033[32m"
+YELLOW = "\033[33m"
+RED = "\033[31m"
+DIM = "\033[2m"
+RESET = "\033[0m"
 
 def run(cmd: str, timeout: int = 4):
     try:
@@ -42,19 +43,23 @@ class Diagnostics:
         self.findings.append({"severity": severity, "area": area, "msg": msg, "fix": fix})
 
     def check_system(self):
-        pretty_name = run("grep -oP '(?<=PRETTY_NAME=").*(?=")' /etc/os-release 2>/dev/null") or "Debian Linux"
+        pretty_name = run("grep -oP '(?<=PRETTY_NAME=\").*(?=\")' /etc/os-release 2>/dev/null") or "Debian Linux"
         kernel = run("uname -mrs") or "Unknown"
         is_penguin = "penguin" in (run("hostname") or "") or os.path.exists("/dev/wl0")
         cores = run("nproc") or "1"
-        mem = run("free -h | awk '/Mem:/ {print $2" total, "$4" free, "$3" used"}'") or "N/A"
-        swap = run("free -h | awk '/Swap:/ {print $2" total, "$3" used"}'") or "0B"
-        disk = run("df -h / | awk 'NR==2{print $3"/"$2" used ("$5")"}'") or "N/A"
+        mem = run("free -h | awk '/Mem:/ {print $2\" total, \"$4\" free, \"$3\" used\"}'") or "N/A"
+        swap = run("free -h | awk '/Swap:/ {print $2\" total, \"$3\" used\"}'") or "0B"
+        disk = run("df -h / | awk 'NR==2{print $3\"/\"$2\" used (\"$5\")\"}'") or "N/A"
         disk_pct = run("df / | awk 'NR==2{print $5}' | tr -d '%'") or "0"
 
         self.report["system"] = {
-            "os": pretty_name, "kernel": kernel,
+            "os": pretty_name,
+            "kernel": kernel,
             "container": "ChromeOS penguin" if is_penguin else "generic Linux",
-            "cores": cores, "memory": mem, "swap": swap, "disk_root": disk,
+            "cores": cores,
+            "memory": mem,
+            "swap": swap,
+            "disk_root": disk,
         }
         if disk_pct.isdigit() and int(disk_pct) >= 85:
             self.flag("high", "disk", f"Root filesystem at {disk_pct}% capacity", "sudo apt clean")
@@ -176,8 +181,7 @@ class Diagnostics:
 
         print(self.color("=" * 60, BOLD))
         print(self.color(" PENGUIN CONTAINER DIAGNOSTIC", BOLD))
-        print(self.color("=" * 60, BOLD) + "
-")
+        print(self.color("=" * 60, BOLD) + "\n")
 
         section("System", self.report["system"])
         section("Network Reachability", self.report["network"])
