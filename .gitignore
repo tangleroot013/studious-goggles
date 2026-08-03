@@ -2,3 +2,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+
+# one-off local setup/fix scripts — never tracked
+fix_*.sh
+add_*.sh
+setup_complete_repository.sh
