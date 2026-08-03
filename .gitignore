@@ -4,6 +4,5 @@ __pycache__/
 .venv/
 
 # one-off local setup/fix scripts — never tracked
-fix_*.sh
-add_*.sh
-setup_complete_repository.sh
+/*.sh
+!/term_diag.sh
