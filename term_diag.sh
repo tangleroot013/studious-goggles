@@ -1,23 +1,20 @@
 #!/usr/bin/env bash
-# term_diag.sh — Diagnostic tool for Debian (penguin)
+set -euo pipefail
 
-python3 - << 'INNER_PY'
-import subprocess, os, sys, json, socket
+echo "=== Fast Shell Environment Snapshot ==="
+echo "OS Kernel:   $(uname -s -r -m)"
+echo "Active Shell: ${SHELL:-/bin/bash}"
+echo "User:        $(whoami)"
+echo "Uptime:      $(uptime -p 2>/dev/null || uptime)"
 
-def run(cmd):
-    try:
-        r = subprocess.run(cmd, shell=True, executable="/bin/bash", capture_output=True, text=True, timeout=5)
-        return (r.stdout or r.stderr).strip() or "N/A"
-    except Exception as e:
-        return f"Error: {e}"
+if command -v git >/dev/null 2>&1; then
+    echo "Git Version: $(git --version)"
+else
+    echo "Git Version: NOT INSTALLED"
+fi
 
-print("="*60)
-print(" PENGUIN CONTAINER DIAGNOSTIC ")
-print("="*60)
-print(f"OS: {run('cat /etc/os-release | grep PRETTY_NAME | cut -d= -f2')}")
-print(f"Kernel: {run('uname -mrs')}")
-print(f"Shell: {os.environ.get('SHELL')}")
-print(f"Python: {run('python3 --version')}")
-print(f"Node: {run('node --version')}")
-print("="*60)
-INNER_PY
+if command -v python3 >/dev/null 2>&1; then
+    echo "Python:      $(python3 --version)"
+else
+    echo "Python:      NOT INSTALLED"
+fi

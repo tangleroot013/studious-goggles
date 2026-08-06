@@ -1,8 +1,10 @@
-__pycache__/
-*.pyc
+pycache/
+*.py[cod]
 .pytest_cache/
+.coverage
+htmlcov/
 .venv/
-
-# one-off local setup/fix scripts — never tracked
-/*.sh
-!/term_diag.sh
+venv/
+.DS_Store
+.vscode/
+.idea/

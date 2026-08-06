@@ -1,26 +1,28 @@
-"""Smoke tests for penguin_diag.py — verify execution and valid JSON schema."""
 import json
-import pathlib
 import subprocess
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-SCRIPT = ROOT / "penguin_diag.py"
-
-def test_json_output_is_valid():
+def test_cli_human_output():
+    """Verify standard CLI human report output."""
     result = subprocess.run(
-        [sys.executable, str(SCRIPT), "--json"],
-        capture_output=True, text=True, timeout=15,
+        [sys.executable, "penguin_diag.py"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert "Production Terminal Diagnostics" in result.stdout
+
+def test_cli_json_output():
+    """Verify machine-readable JSON export structure."""
+    result = subprocess.run(
+        [sys.executable, "penguin_diag.py", "--json"],
+        capture_output=True,
+        text=True,
     )
     assert result.returncode == 0
     data = json.loads(result.stdout)
-    for key in ("system", "network", "shell", "prompt", "packages", "toolchain", "power_tools", "findings"):
-        assert key in data
-
-def test_human_output_runs():
-    result = subprocess.run(
-        [sys.executable, str(SCRIPT)],
-        capture_output=True, text=True, timeout=15,
-    )
-    assert result.returncode == 0
-    assert "PENGUIN CONTAINER DIAGNOSTIC" in result.stdout
+    assert "status" in data
+    assert "checks" in data
+    assert data["status"] == "PASS"
+    assert "network_dns" in data["checks"]
+    assert data["checks"]["network_dns"]["passed"] is True
